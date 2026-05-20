@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padre Azul Digital Ecosystem - Interactive Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f4e79 0%, #00b0b0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #1f4e79;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #00b0b0;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #00b0b0;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #1f4e79;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .add-task-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #00b0b0;
+            box-shadow: 0 0 0 3px rgba(0,176,176,0.1);
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #00b0b0;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #009090;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,176,176,0.4);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #666;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #1f4e79;
+            color: white;
+            border-color: #1f4e79;
+        }
+
+        .filter-btn:hover {
+            border-color: #00b0b0;
+        }
+
+        .pillars {
+            display: grid;
+            gap: 25px;
+        }
+
+        .pillar {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .pillar-header {
+            padding: 20px 25px;
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pillar-1 .pillar-header {
+            background: #1f4e79;
+        }
+
+        .pillar-2 .pillar-header {
+            background: #00b0b0;
+        }
+
+        .pillar-3 .pillar-header {
+            background: #b8860b;
+        }
+
+        .pillar-progress {
+            background: rgba(255,255,255,0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .initiatives {
+            padding: 0;
+        }
+
+        .initiative {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 0;
+        }
+
+        .initiative:last-child {
+            border-bottom: none;
+        }
+
+        .initiative-header {
+            padding: 15px 25px;
+            background: #f9f9f9;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .initiative-header:hover {
+            background: #f0f0f0;
+        }
+
+        .initiative-title {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .initiative-count {
+            background: #e0e0e0;
+            color: #666;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin: 0 10px;
+        }
+
+        .arrow {
+            transition: transform 0.3s;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .initiative.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .tasks {
+            padding: 0;
+            display: none;
+        }
+
+        .initiative.expanded .tasks {
+            display: block;
+        }
+
+        .task {
+            padding: 15px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: background 0.2s;
+        }
+
+        .task:hover {
+            background: #fafafa;
+        }
+
+        .task.done {
+            opacity: 0.6;
+        }
+
+        .task.done .task-name {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .checkbox:hover {
+            border-color: #00b0b0;
+            background: rgba(0,176,176,0.05);
+        }
+
+        .task.done .checkbox {
+            background: #00b0b0;
+            border-color: #00b0b0;
+            color: white;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-name {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .task-owner {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .task:hover .task-actions {
+            opacity: 1;
+        }
+
+        .btn-delete {
+            background: #ff4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #cc0000;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            padding: 40px 25px;
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .add-task-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .progress-bar {
+            width: 60px;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-left: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00b0b0;
+            transition: width 0.3s;
+        }
+
+        .task-status {
+            font-size: 0.8em;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        .status-todo {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-done {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 PADRE AZUL</h1>
+            <p class="subtitle">Digital Ecosystem: Interactive To-Do Checklist</p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="completedTasks">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="remainingTasks">0</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="progressPercent">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="controls">
+            <h3 style="margin-bottom: 15px; color: #1f4e79;">➕ Add New Task</h3>
+            <div class="add-task-form">
+                <input type="text" id="taskName" placeholder="Task name..." />
+                <input type="text" id="taskOwner" placeholder="Owner (e.g., David)" />
+                <select id="taskPillar">
+                    <option value="Pillar 1">Pillar 1: Foundation</option>
+                    <option value="Pillar 2">Pillar 2: Website</option>
+                    <option value="Pillar 3">Pillar 3: D2C</option>
+                </select>
+                <input type="text" id="taskInitiative" placeholder="Initiative/Category" />
+                <button class="btn-add" onclick="addTask()">+ ADD</button>
+            </div>
+
+            <h3 style="margin-bottom: 10px; color: #1f4e79; margin-top: 20px;">🔍 Filter</h3>
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterTasks('all')">All Tasks</button>
+                <button class="filter-btn" onclick="filterTasks('todo')">📋 To Do</button>
+                <button class="filter-btn" onclick="filterTasks('done')">✅ Done</button>
+                <button class="filter-btn" onclick="filterTasks('Pillar 1')">Foundation</button>
+                <button class="filter-btn" onclick="filterTasks('Pillar 2')">Website</button>
+                <button class="filter-btn" onclick="filterTasks('Pillar 3')">D2C</button>
+            </div>
+        </div>
+
+        <div class="pillars" id="pillarsContainer"></div>
+    </div>
+
+    <script>
+        // Initial data structure
+        let allTasks = [
+            // PILLAR 1
+            { id: 1, name: 'Audit translation completeness (EN, ES, DE, IT)', owner: 'David', pillar: 'Pillar 1', initiative: 'Language Foundation', done: false },
+            { id: 2, name: 'Identify & document missing translations', owner: 'David', pillar: 'Pillar 1', initiative: 'Language Foundation', done: false },
+            { id: 3, name: 'Fix AI knowledge base connection', owner: 'Stefan', pillar: 'Pillar 1', initiative: 'Language Foundation', done: false },
+            { id: 4, name: 'Train team on language system usage', owner: 'David', pillar: 'Pillar 1', initiative: 'Language Foundation', done: false },
+            { id: 5, name: 'Test all languages in production', owner: 'QA', pillar: 'Pillar 1', initiative: 'Language Foundation', done: false },
+            
+            { id: 6, name: 'Map all 5 contact forms on website', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Infrastructure', done: false },
+            { id: 7, name: 'Update forms with office@padreazul.com', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Infrastructure', done: false },
+            { id: 8, name: 'Test email delivery from each form', owner: 'QA', pillar: 'Pillar 1', initiative: 'Email Infrastructure', done: false },
+            { id: 9, name: 'Document email configuration matrix', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Infrastructure', done: false },
+
+            { id: 10, name: 'Gather information about completed work', owner: 'David', pillar: 'Pillar 1', initiative: 'Newsletter Form Docs', done: false },
+            { id: 11, name: 'Create 1-page summary doc', owner: 'David', pillar: 'Pillar 1', initiative: 'Newsletter Form Docs', done: false },
+            { id: 12, name: 'Screenshot form & document CSS changes', owner: 'David', pillar: 'Pillar 1', initiative: 'Newsletter Form Docs', done: false },
+
+            { id: 13, name: 'Write design brief & requirements', owner: 'Marketing', pillar: 'Pillar 1', initiative: 'Welcome Email Redesign', done: false },
+            { id: 14, name: 'Review current welcome email design', owner: 'Design', pillar: 'Pillar 1', initiative: 'Welcome Email Redesign', done: false },
+            { id: 15, name: 'Create 3 design mockup options', owner: 'Design', pillar: 'Pillar 1', initiative: 'Welcome Email Redesign', done: false },
+            { id: 16, name: 'A/B test designs & select winner', owner: 'Marketing', pillar: 'Pillar 1', initiative: 'Welcome Email Redesign', done: false },
+
+            { id: 17, name: 'David explores Hans\'s automation tool', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Automation', done: false },
+            { id: 18, name: 'Document tool capabilities & limitations', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Automation', done: false },
+            { id: 19, name: 'Create 5 workflow templates (all 3 languages)', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Automation', done: false },
+            { id: 20, name: 'Set up segmentation logic in tool', owner: 'David', pillar: 'Pillar 1', initiative: 'Email Automation', done: false },
+
+            { id: 21, name: 'Audit current AI knowledge base setup', owner: 'David', pillar: 'Pillar 1', initiative: 'AI Knowledge Base', done: false },
+            { id: 22, name: 'Identify integration gaps & blockers', owner: 'Stefan', pillar: 'Pillar 1', initiative: 'AI Knowledge Base', done: false },
+            { id: 23, name: 'Create brand voice & tone guidelines', owner: 'David', pillar: 'Pillar 1', initiative: 'AI Knowledge Base', done: false },
+
+            { id: 24, name: 'Finance approves budget', owner: 'Finance', pillar: 'Pillar 1', initiative: 'Claude Team License', done: false },
+            { id: 25, name: 'Purchase Claude Team license', owner: 'Admin', pillar: 'Pillar 1', initiative: 'Claude Team License', done: false },
+
+            // PILLAR 2
+            { id: 26, name: 'Audit page-by-page language status', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Website Language Audit', done: false },
+            { id: 27, name: 'Identify missing translations', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Website Language Audit', done: false },
+            { id: 28, name: 'Quality review of translations', owner: 'Marketing', pillar: 'Pillar 2', initiative: 'Website Language Audit', done: false },
+            { id: 29, name: 'Check SEO (hreflang tags)', owner: 'SEO', pillar: 'Pillar 2', initiative: 'Website Language Audit', done: false },
+
+            { id: 30, name: 'Technical SEO audit', owner: 'SEO', pillar: 'Pillar 2', initiative: 'Website SEO Review', done: false },
+            { id: 31, name: 'On-page SEO analysis', owner: 'SEO', pillar: 'Pillar 2', initiative: 'Website SEO Review', done: false },
+            { id: 32, name: 'Keyword research (50+ keywords)', owner: 'SEO', pillar: 'Pillar 2', initiative: 'Website SEO Review', done: false },
+            { id: 33, name: 'Content gap analysis', owner: 'SEO', pillar: 'Pillar 2', initiative: 'Website SEO Review', done: false },
+
+            { id: 34, name: 'Create 12-month content calendar', owner: 'Content', pillar: 'Pillar 2', initiative: 'Blog Strategy', done: false },
+            { id: 35, name: 'Keyword research for blog', owner: 'SEO', pillar: 'Pillar 2', initiative: 'Blog Strategy', done: false },
+            { id: 36, name: 'Content guidelines & templates', owner: 'Content', pillar: 'Pillar 2', initiative: 'Blog Strategy', done: false },
+            { id: 37, name: 'Write first 2 blog posts', owner: 'Content', pillar: 'Pillar 2', initiative: 'Blog Strategy', done: false },
+
+            { id: 38, name: 'List all plugins & versions', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Plugins Review', done: false },
+            { id: 39, name: 'Identify unused plugins', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Plugins Review', done: false },
+            { id: 40, name: 'Check security vulnerabilities', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Plugins Review', done: false },
+
+            { id: 41, name: 'Comprehensive bug audit', owner: 'QA', pillar: 'Pillar 2', initiative: 'Bug Fixes', done: false },
+            { id: 42, name: 'Prioritize bugs (critical/high/medium)', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Bug Fixes', done: false },
+            { id: 43, name: 'Fix all CRITICAL bugs', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Bug Fixes', done: false },
+            { id: 44, name: 'Fix all HIGH priority bugs', owner: 'Tech', pillar: 'Pillar 2', initiative: 'Bug Fixes', done: false },
+
+            // PILLAR 3
+            { id: 45, name: 'Create HubSpot custom fields', owner: 'David', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 46, name: 'Create HubSpot lists per tier', owner: 'David', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 47, name: 'Configure discount codes', owner: 'David', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 48, name: 'Write tier upgrade emails (3 langs)', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 49, name: 'Create tier graphics', owner: 'Design', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 50, name: 'Build WooCommerce-HubSpot sync', owner: 'David', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 51, name: 'Set up automation triggers', owner: 'David', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 52, name: 'Test all VIP workflows', owner: 'QA', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 53, name: 'Soft launch to top 20%', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+            { id: 54, name: 'Full launch to all customers', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'VIP Loyalty Program', done: false },
+
+            { id: 55, name: 'Create welcome series (3 emails)', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'Regular Campaigns', done: false },
+            { id: 56, name: 'Create re-engagement campaign', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'Regular Campaigns', done: false },
+            { id: 57, name: 'Create post-purchase follow-ups', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'Regular Campaigns', done: false },
+            { id: 58, name: 'Plan seasonal campaigns (4/year)', owner: 'Marketing', pillar: 'Pillar 3', initiative: 'Regular Campaigns', done: false },
+            { id: 59, name: 'Create newsletter template', owner: 'Design', pillar: 'Pillar 3', initiative: 'Regular Campaigns', done: false },
+            { id: 60, name: 'Set up all campaign automation', owner: 'David', pillar: 'Pillar 3', initiative: 'Regular Campaigns', done: false },
+        ];
+
+        let currentFilter = 'all';
+
+        function saveTasks() {
+            localStorage.setItem('padreAzulTasks', JSON.stringify(allTasks));
+        }
+
+        function loadTasks() {
+            const saved = localStorage.getItem('padreAzulTasks');
+            if (saved) {
+                allTasks = JSON.parse(saved);
+            }
+        }
+
+        function addTask() {
+            const name = document.getElementById('taskName').value;
+            const owner = document.getElementById('taskOwner').value;
+            const pillar = document.getElementById('taskPillar').value;
+            const initiative = document.getElementById('taskInitiative').value;
+
+            if (!name || !owner || !initiative) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const newTask = {
+                id: Math.max(...allTasks.map(t => t.id), 0) + 1,
+                name,
+                owner,
+                pillar,
+                initiative,
+                done: false
+            };
+
+            allTasks.push(newTask);
+            saveTasks();
+            render();
+
+            // Clear inputs
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskOwner').value = '';
+            document.getElementById('taskInitiative').value = '';
+        }
+
+        function toggleTask(id) {
+            const task = allTasks.find(t => t.id === id);
+            if (task) {
+                task.done = !task.done;
+                saveTasks();
+                render();
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Delete this task?')) {
+                allTasks = allTasks.filter(t => t.id !== id);
+                saveTasks();
+                render();
+            }
+        }
+
+        function filterTasks(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            render();
+        }
+
+        function getFilteredTasks() {
+            if (currentFilter === 'all') return allTasks;
+            if (currentFilter === 'todo') return allTasks.filter(t => !t.done);
+            if (currentFilter === 'done') return allTasks.filter(t => t.done);
+            return allTasks.filter(t => t.pillar === currentFilter);
+        }
+
+        function updateStats() {
+            const filtered = getFilteredTasks();
+            const completed = filtered.filter(t => t.done).length;
+            const total = allTasks.length;
+            const filteredCompleted = filtered.filter(t => t.done).length;
+            const filteredTotal = filtered.length;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = filteredCompleted;
+            document.getElementById('remainingTasks').textContent = filteredTotal - filteredCompleted;
+            document.getElementById('progressPercent').textContent = 
+                filteredTotal > 0 ? Math.round((filteredCompleted / filteredTotal) * 100) + '%' : '0%';
+        }
+
+        function toggleInitiative(element) {
+            const initiative = element.closest('.initiative');
+            initiative.classList.toggle('expanded');
+            initiative.classList.toggle('collapsed');
+        }
+
+        function render() {
+            updateStats();
+            const filtered = getFilteredTasks();
+            const pillars = ['Pillar 1', 'Pillar 2', 'Pillar 3'];
+            
+            let html = '';
+
+            pillars.forEach(pillarName => {
+                const pillarTasks = filtered.filter(t => t.pillar === pillarName);
+                if (pillarTasks.length === 0) return;
+
+                const initiatives = [...new Set(pillarTasks.map(t => t.initiative))];
+                const pillarIndex = pillars.indexOf(pillarName) + 1;
+                const pillarCompleted = pillarTasks.filter(t => t.done).length;
+                const pillarPercent = Math.round((pillarCompleted / pillarTasks.length) * 100);
+
+                html += `
+                    <div class="pillar pillar-${pillarIndex}">
+                        <div class="pillar-header">
+                            <span>${pillarName}</span>
+                            <div class="pillar-progress">${pillarCompleted}/${pillarTasks.length} ${pillarPercent}%</div>
+                        </div>
+                        <div class="initiatives">
+                `;
+
+                initiatives.forEach(initiative => {
+                    const initiativeTasks = pillarTasks.filter(t => t.initiative === initiative);
+                    const initiativeCompleted = initiativeTasks.filter(t => t.done).length;
+
+                    html += `
+                        <div class="initiative expanded">
+                            <div class="initiative-header" onclick="toggleInitiative(this)">
+                                <span class="initiative-title">${initiative}</span>
+                                <span class="initiative-count">${initiativeCompleted}/${initiativeTasks.length}</span>
+                                <span class="arrow">▶</span>
+                            </div>
+                            <div class="tasks">
+                    `;
+
+                    initiativeTasks.forEach(task => {
+                        const statusClass = task.done ? 'done' : '';
+                        html += `
+                            <div class="task ${statusClass}">
+                                <div class="checkbox" onclick="toggleTask(${task.id})">${task.done ? '✓' : ''}</div>
+                                <div class="task-content">
+                                    <div class="task-name">${task.name}</div>
+                                    <div class="task-owner">👤 ${task.owner}</div>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="btn-delete" onclick="deleteTask(${task.id})">Delete</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('pillarsContainer').innerHTML = html || '<div class="empty-state"><div class="empty-state-icon">📭</div>No tasks found</div>';
+        }
+
+        // Initialize
+        loadTasks();
+        render();
+
+        // Allow Enter key to add task
+        document.getElementById('taskName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+    </script>
+</body>
+</html>
